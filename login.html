@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Builder - Secure Access</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  
+  <div id="loginScreen">
+    <div class="login-container">
+      <div class="login-header">
+        <div class="login-icon">
+          <i data-lucide="lock" style="width: 40px; height: 40px; color: white;"></i>
+        </div>
+        <h1 class="login-title">Secure Access</h1>
+        <p class="login-subtitle">Enter your password to access Resume Builder</p>
+      </div>
+
+      <div id="errorMessage" class="error-message">
+        <strong>Access Denied!</strong> Incorrect password. Please try again.
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            class="form-input" 
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="login-btn">
+          Access Resume Builder
+        </button>
+      </form>
+
+      <div class="password-hint">
+        <strong>Demo Password:</strong> resume2024
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="mainApp">
+    <div class="app-container">
+    
+      <div class="app-header">
+        <div class="header-content">
+          <div>
+            <h1 class="app-title">Resume Builder</h1>
+            <p class="app-subtitle">Craft your professional story with intelligent insights</p>
+          </div>
+          
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div class="last-edited">
+              <i data-lucide="clock" style="width: 18px; height: 18px; color: #0284c7;"></i>
+              <div>
+                <div class="last-edited-label">Last Edited</div>
+                <div class="last-edited-time" id="lastEditedTime">Just now</div>
+              </div>
+            </div>
+            
+            <button class="download-btn" onclick="downloadResume()">
+<i data-lucide="download" style="width:16px;height:16px;margin-right:4px;"></i>
+Download Resume
+</button>
+
+<button class="logout-btn" onclick="logout()">
+<i data-lucide="log-out" style="width:16px;height:16px;margin-right:4px;"></i>
+Logout
+</button>
+            
+            
+
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        
+        <div class="form-section">
+          <h2 class="section-title">
+            <i data-lucide="file-text" style="width: 28px; height: 28px; color: #667eea;"></i>
+            Resume Information
+          </h2>
+
+        
+          <div class="field-group">
+            <h3 class="subsection-title">Personal Details</h3>
+            <div class="field-grid">
+              <div class="field-container">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-input" id="name" placeholder="John Doe" oninput="updateData()">
+                <div class="suggestion-box" id="nameSuggestion">
+                  <div class="suggestion-text">
+                    <span class="suggestion-label">Suggestion:</span> <span id="nameSuggestionText"></span>
+                  </div>
+                  <button class="apply-btn" onclick="applySuggestion('name')">Apply</button>
+                </div>
+              </div>
+              <div class="field-container">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="email" placeholder="john@example.com" oninput="updateData()">
+              </div>
+            </div>
+            <div class="field-container">
+              <label class="form-label">Phone</label>
+              <input type="tel" class="form-input" id="phone" placeholder="+1 (555) 123-4567" oninput="updateData()">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <h3 class="subsection-title">Professional Summary</h3>
+            <div class="field-container">
+              <label class="form-label">Summary</label>
+              <textarea id="summary" rows="4" placeholder="A brief overview of your professional background and key achievements..." oninput="updateData()"></textarea>
+              <div class="suggestion-box" id="summarySuggestion">
+                <div class="suggestion-text">
+                  <span class="suggestion-label">Suggestion:</span> <span id="summarySuggestionText"></span>
+                </div>
+                <button class="apply-btn" onclick="applySuggestion('summary')">Apply</button>
+              </div>
+            </div>
+          </div>
+          <div class="field-group">
+            <h3 class="subsection-title">Work Experience</h3>
+            <div class="field-container">
+              <label class="form-label">Experience</label>
+              <textarea id="experience" rows="6" placeholder="List your work experience, including job titles, companies, and key responsibilities..." oninput="updateData()"></textarea>
+              <div class="suggestion-box" id="experienceSuggestion">
+                <div class="suggestion-text">
+                  <span class="suggestion-label">Suggestion:</span> <span id="experienceSuggestionText"></span>
+                </div>
+                <button class="apply-btn" onclick="applySuggestion('experience')">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Education -->
+          <div class="field-group">
+            <h3 class="subsection-title">Education</h3>
+            <div class="field-container">
+              <label class="form-label">Education</label>
+              <textarea id="education" rows="4" placeholder="List your educational qualifications..." oninput="updateData()"></textarea>
+              <div class="suggestion-box" id="educationSuggestion">
+                <div class="suggestion-text">
+                  <span class="suggestion-label">Suggestion:</span> <span id="educationSuggestionText"></span>
+                </div>
+                <button class="apply-btn" onclick="applySuggestion('education')">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="field-group">
+            <h3 class="subsection-title">Skills</h3>
+            <div class="field-container">
+              <label class="form-label">Skills (comma or line separated)</label>
+              <textarea id="skills" rows="4" placeholder="Java, Spring Boot, React, Python..." oninput="updateData()"></textarea>
+              <div class="suggestion-box" id="skillsSuggestion">
+                <div class="suggestion-text">
+                  <span class="suggestion-label">Suggestion:</span> <span id="skillsSuggestionText"></span>
+                </div>
+                <button class="apply-btn" onclick="applySuggestion('skills')">Apply</button>
+              </div>
+              <div class="duplicate-warning" id="duplicateWarning">
+                <i data-lucide="alert-triangle" style="width: 20px; height: 20px; color: #d97706; flex-shrink: 0; margin-top: 2px;"></i>
+                <div class="warning-content">
+                  <div class="warning-title">Duplicate Skills Detected</div>
+                  <div class="warning-text" id="duplicateSkillsList"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Projects -->
+          <div class="field-group">
+            <h3 class="subsection-title">Projects</h3>
+            <div class="field-container">
+              <label class="form-label">Projects</label>
+              <textarea id="projects" rows="6" placeholder="Describe your key projects and achievements..." oninput="updateData()"></textarea>
+              <div class="suggestion-box" id="projectsSuggestion">
+                <div class="suggestion-text">
+                  <span class="suggestion-label">Suggestion:</span> <span id="projectsSuggestionText"></span>
+                </div>
+                <button class="apply-btn" onclick="applySuggestion('projects')">Apply</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Panel -->
+        <div class="analytics-panel">
+          <!-- Analytics Card -->
+          <div class="analytics-card">
+            <h3 class="analytics-title">
+              <i data-lucide="trending-up" style="width: 24px; height: 24px;"></i>
+              Resume Analytics
+            </h3>
+            
+            <div class="analytics-items">
+              <div class="analytic-item">
+                <div class="analytic-label-group">
+                  <div class="analytic-icon" style="background: #3b82f6;">
+                    <i data-lucide="type" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <span class="analytic-label">Words</span>
+                </div>
+                <span class="analytic-value" id="wordCount">0</span>
+              </div>
+
+              <div class="analytic-item">
+                <div class="analytic-label-group">
+                  <div class="analytic-icon" style="background: #8b5cf6;">
+                    <i data-lucide="hash" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <span class="analytic-label">Characters</span>
+                </div>
+                <span class="analytic-value" id="charCount">0</span>
+              </div>
+
+              <div class="analytic-item">
+                <div class="analytic-label-group">
+                  <div class="analytic-icon" style="background: #ec4899;">
+                    <i data-lucide="type" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <span class="analytic-label">Letters</span>
+                </div>
+                <span class="analytic-value" id="letterCount">0</span>
+              </div>
+
+              <div class="analytic-item">
+                <div class="analytic-label-group">
+                  <div class="analytic-icon" style="background: #10b981;">
+                    <i data-lucide="file-text" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <span class="analytic-label">Paragraphs</span>
+                </div>
+                <span class="analytic-value" id="paragraphCount">0</span>
+              </div>
+
+              <div class="analytic-item">
+                <div class="analytic-label-group">
+                  <div class="analytic-icon" style="background: #f59e0b;">
+                    <i data-lucide="clock" style="width: 18px; height: 18px;"></i>
+                  </div>
+                  <span class="analytic-label">Reading Time</span>
+                </div>
+                <span class="analytic-value" id="readingTime">1 min</span>
+              </div>
+            </div>
+
+            <div class="recommended-box">
+              <div class="recommended-label">Recommended Length</div>
+              <div class="recommended-value">300 – 700 words</div>
+            </div>
+          </div>
+
+          <!-- Length Warning -->
+          <div class="length-warning" id="lengthWarning">
+            <div class="status-content">
+              <i data-lucide="alert-circle" style="width: 24px; height: 24px; flex-shrink: 0; margin-top: 2px;"></i>
+              <div>
+                <div class="status-title">Resume Too Long!</div>
+                <div class="status-text" id="warningText">
+                  Your resume is <strong id="warningWordCount">0 words</strong>. 
+                  The recommended length is under 700 words. 
+                  Consider reducing content for better readability.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        
+          <div class="length-good" id="lengthGood">
+            <div class="status-content">
+              <i data-lucide="check-circle" style="width: 24px; height: 24px; flex-shrink: 0; margin-top: 2px;"></i>
+              <div>
+                <div class="status-title">Perfect Length!</div>
+                <div class="status-text" id="goodText">
+                  Your resume is <strong id="goodWordCount">0 words</strong>. 
+                  This is within the recommended range for optimal readability.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+<button class="download-btn" onclick="downloadResume()">
+Download Resume
+</button>
